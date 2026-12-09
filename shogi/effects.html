@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>将棋エフェクト図鑑</title>
+<meta name="claude:search" content="将棋の戦法・囲い・手筋あわせて約500種の名前を一覧できるコレクション図鑑。種類や棋風（王道〜変態）で絞り込み、獲得したものにチェックを付けて集めた数を確認できる。多くの項目はサンプル棋譜を盤面で再生し、判定された手を見られる。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby: a collector's checklist, calm but rewarding
+   IDEA the in-app collection book (図鑑) of a shogi app, pages of name plates you fill in
+   PICTURE the progress strip (three filling bars) above a wall of name plates; the kaya board replays the chosen one
+   COLOUR white / night ground, kaya wood board, 朱 for collected, 墨 ink
+   TYPE Noto Serif JP for names and titles + Zen Kaku Gothic New
+   LAYOUT laptop: title+progress band, filters, plate grid left and sticky board right; phone: board opens above the grid */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14130f);--ink:light-dark(#1d1b17,#efe9dd);--mute:light-dark(#6b645a,#a89f90);--line:light-dark(#e6e0d6,#2e2b25);--panel:light-dark(#f7f4ee,#1d1b16);--shu:#c8282d;--shuSoft:light-dark(#fbe3e2,#3a1a1a);--wood:#e3b96f;--wood2:#d6a759;--grid:#5a3e17;--piece:#f6e6c4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
+h1{font:800 clamp(30px,4.4vw,46px)/1.05 "Noto Serif JP",serif;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin-bottom:18px}
+.pg{background:var(--panel);border-radius:12px;padding:12px 14px}
+.pg .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pg b{font:800 22px "Noto Serif JP",serif;white-space:nowrap}
+.pg .bar{height:10px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
+.pg .bar i{display:block;height:100%;background:var(--shu);border-radius:99px;transition:width .3s}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.row button,.row select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.row button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row input[type=search]{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:42px;flex:1 1 14em}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.count{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(18px,3vw,36px);align-items:start}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5em,1fr));gap:8px}
+.pl{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 4px 4px 12px;min-height:52px}
+.pl.sel{border-color:var(--shu);box-shadow:0 0 0 1px var(--shu)}
+.pl .nm{flex:1;text-align:left;background:none;border:0;color:inherit;font:600 15px/1.25 "Noto Serif JP",serif;padding:6px 0;cursor:pointer}
+.pl .nm small{display:block;font:12px "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-top:2px}
+.pl .ck{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:none;color:transparent;font:800 18px "Noto Serif JP",serif;cursor:pointer}
+.pl.got{background:var(--shuSoft);border-color:transparent}
+.pl.got .ck{background:var(--shu);border-color:var(--shu);color:#fff}
+.side{position:sticky;top:12px}
+.side h2{font:800 clamp(24px,3vw,32px)/1.1 "Noto Serif JP",serif;margin:0 0 8px;letter-spacing:-.02em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tags span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.hand{font-size:13px;color:var(--mute);min-height:24px}
+.board{background:linear-gradient(135deg,var(--wood),var(--wood2));border-radius:6px;padding:12px;box-shadow:0 2px 0 #9c7434}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);border:2px solid var(--grid);aspect-ratio:9/10}
+.sq{border:.5px solid var(--grid);display:grid;place-items:center}
+.sq.to{background:rgba(200,40,45,.3)}.sq.from{background:rgba(200,40,45,.12)}
+.pc{width:84%;height:88%;display:grid;place-items:center;background:var(--piece);clip-path:polygon(50% 0,88% 14%,100% 100%,0 100%,12% 14%);font:800 clamp(12px,1.7vw,20px)/1 "Noto Serif JP",serif;color:#1d1b17}
+.pc.g{transform:rotate(180deg)}.pc.pro{color:var(--shu)}
+.ctrl{display:flex;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.ctrl button{font:700 15px "Zen Kaku Gothic New",sans-serif;min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.ctrl .hit{background:var(--shu);border-color:var(--shu);color:#fff;padding:0 12px}
+.ctrl .now{margin-left:auto;font:600 16px "Noto Serif JP",serif;white-space:nowrap}
+.msg{font-size:14px;color:var(--mute);margin-top:8px}
+.big{width:100%;margin-top:12px;min-height:48px;border-radius:12px;border:0;background:var(--shu);color:#fff;font:700 16px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.big.on{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.empty{padding:24px;text-align:center;color:var(--mute);background:var(--panel);border-radius:12px}
+.note{font-size:13px;color:var(--mute);margin-top:20px;max-width:80ch}
+.note a{color:inherit}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
+</style></head><body>
+<div class="wrap">
+<h1>将棋エフェクト図鑑</h1>
+<p class="lead">戦法・囲い・手筋をあわせて514種。名前を押すとサンプル棋譜を再生でき、赤い手が「その形と判定された手」です。獲得したものは右の丸を押してチェックしましょう。</p>
+<div class="prog" id="prog"></div>
+<div class="row" id="cats" role="group" aria-label="種類"></div>
+<div class="row" id="styles" role="group" aria-label="棋風"></div>
+<div class="row"><input type="search" id="q" placeholder="名前で検索（例：美濃、穴熊、ロケット）" aria-label="名前で検索"><select id="grp" aria-label="系統"></select><button id="todo" aria-pressed="false">未獲得だけ</button></div>
+<div class="count" id="count"></div>
+<div class="main">
+ <div><div class="plates" id="plates"></div></div>
+ <aside class="side" id="side"></aside>
+</div>
+<p class="note">名前と判定用のサンプル棋譜は、将棋ウォーズ形式のタグ判定を再現したオープンソースの <a href="https://github.com/akicho8/bioshogi">bioshogi</a>（shogi-extend、AGPL-3.0）から取り込んでいます。アプリ公式のリストではないため、将棋ウォーズとは名前や判定が一部違う可能性があります。棋桜の演出名とも完全には一致しません。棋風は 王道＝よく指される 〜 変態＝珍しい の4段階です。チェックはこのブラウザと、サインイン中ならあなた専用の保存領域に記録されます。</p>
+</div>
+<script>
+{
+const KJ={P:'歩',L:'香',N:'桂',S:'銀',G:'金',B:'角',R:'飛',K:'玉','+P':'と','+L':'杏','+N':'圭','+S':'全','+B':'馬','+R':'龍'};
+const ZEN='０１２３４５６７８９',NUM='〇一二三四五六七八九',HO='RBGSNLP';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ITEMS=[],got=new Set(),cat='全部',style='すべて',grp='',q='',todo=false,cur=null,idx=0,pos=[],db=null,uid=null;
+try{got=new Set(JSON.parse(localStorage.getItem('effGot')||'[]'))}catch(e){}
+const START='lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL';
+function startBoard(){return START.split('/').map(r=>{const o=[];let p='';for(const c of r){if(/\d/.test(c)){for(let i=0;i<+c;i++)o.push(null)}else o.push({t:c.toUpperCase(),g:c===c.toLowerCase()})}return o})}
+function positions(usi){const b=startBoard(),h={b:{},w:{}};const out=[{b:b.map(r=>r.slice()),h:JSON.parse(JSON.stringify(h)),m:'',f:null,t:null}];const mv=usi?usi.split(' '):[];let prev=null;
+ mv.forEach((u,i)=>{const g=i%2===1,side=g?'w':'b';let f=null,t,lab;
+  if(u[1]==='*'){t=[+u[2],u.charCodeAt(3)-96];b[t[1]-1][9-t[0]]={t:u[0],g};h[side][u[0]]--;lab=KJ[u[0]]+'打'}
+  else{f=[+u[0],u.charCodeAt(1)-96];t=[+u[2],u.charCodeAt(3)-96];const p=b[f[1]-1][9-f[0]];const cap=b[t[1]-1][9-t[0]];
+   if(cap){const k=cap.t.replace('+','');h[side][k]=(h[side][k]||0)+1}
+   b[f[1]-1][9-f[0]]=null;const np={t:u[4]==='+'?'+'+p.t:p.t,g:p.g};b[t[1]-1][9-t[0]]=np;lab=KJ[p.t]+(u[4]==='+'?'成':'')}
+  const same=prev&&prev[0]===t[0]&&prev[1]===t[1];prev=t;
+  out.push({b:b.map(r=>r.slice()),h:JSON.parse(JSON.stringify(h)),m:(g?'△':'▲')+(same?'同':ZEN[t[0]]+NUM[t[1]])+lab,f,t})});return out}
+function hand(h,l){const p=HO.split('').filter(k=>h[k]>0).map(k=>KJ[k]+(h[k]>1?h[k]:''));return l+'の持駒 '+(p.length?p.join(' '):'なし')}
+function prog(){const cs=['戦法','囲い','手筋'];$('prog').innerHTML=cs.map(c=>{const all=ITEMS.filter(i=>i[0]===c),n=all.filter(i=>got.has(c+'/'+i[1])).length;return `<div class="pg"><div class="t"><span>${c}</span><b>${n} / ${all.length}</b></div><div class="bar"><i style="width:${all.length?n/all.length*100:0}%"></i></div></div>`}).join('')}
+function rowBtns(id,list,val){$(id).innerHTML=list.map(x=>`<button data-v="${esc(x)}" aria-pressed="${x===val}">${esc(x)}</button>`).join('')}
+function grpSel(){const gs=[...new Set(ITEMS.filter(i=>cat==='全部'||i[0]===cat).map(i=>i[2]).filter(Boolean))].sort();if(!gs.includes(grp))grp='';$('grp').innerHTML='<option value="">系統：すべて</option>'+gs.map(g=>`<option ${g===grp?'selected':''}>${esc(g)}</option>`).join('');$('grp').style.display=gs.length?'':'none'}
+function list(){const ql=q.trim();const L=ITEMS.filter(i=>(cat==='全部'||i[0]===cat)&&(style==='すべて'||i[3]===style)&&(!grp||i[2]===grp)&&(!ql||i[1].includes(ql))&&(!todo||!got.has(i[0]+'/'+i[1])));
+ $('count').textContent=`${L.length}件を表示`;
+ $('plates').innerHTML=L.length?L.map(i=>{const k=i[0]+'/'+i[1];return `<div class="pl${got.has(k)?' got':''}${cur===i?' sel':''}"><button class="nm" data-k="${esc(k)}">${esc(i[1])}<small>${esc(i[0])}${i[3]?'・'+esc(i[3]):''}${i[4]?'':'・棋譜なし'}</small></button><button class="ck" data-c="${esc(k)}" aria-label="${esc(i[1])}を獲得済みにする" aria-pressed="${got.has(k)}">✓</button></div>`}).join(''):'<div class="empty">条件に合うものがありません。絞り込みをゆるめてください。</div>'}
+function side(){if(!cur){$('side').innerHTML='<div class="empty">名前を押すと、ここでサンプル棋譜を再生できます。</div>';return}
+ const k=cur[0]+'/'+cur[1],has=!!cur[4];
+ $('side').innerHTML=`<div class="tags"><span>${esc(cur[0])}</span>${cur[2]?`<span>${esc(cur[2])}系</span>`:''}${cur[3]?`<span>${esc(cur[3])}</span>`:''}</div><h2>${esc(cur[1])}</h2>`+(has?`<div class="hand" id="hw"></div><div class="board"><div class="grid" id="bd"></div></div><div class="hand" id="hb" style="text-align:right"></div><div class="ctrl"><button id="p0" aria-label="最初へ">⏮</button><button id="pm" aria-label="1手戻る">◀</button><button id="pp" aria-label="1手進む">▶</button><button id="ph" class="hit">判定の手へ</button><span class="now" id="nw"></span></div><div class="msg" id="ms"></div>`:`<div class="empty">この項目は局面図だけで判定されるため、再生できる棋譜がありません。</div>`)+`<button class="big${got.has(k)?' on':''}" id="gb">${got.has(k)?'獲得済み（取り消す）':'獲得した！'}</button>`;
+ if(has){pos=positions(cur[4]);idx=Math.min(cur[5],pos.length-1);draw();$('p0').onclick=()=>{idx=0;draw()};$('pm').onclick=()=>{idx=Math.max(0,idx-1);draw()};$('pp').onclick=()=>{idx=Math.min(pos.length-1,idx+1);draw()};$('ph').onclick=()=>{idx=Math.min(cur[5],pos.length-1);draw()}}
+ $('gb').onclick=()=>toggle(k)}
+function draw(){const s=pos[idx];let h='';s.b.forEach((r,ri)=>r.forEach((p,ci)=>{const fl=9-ci,rk=ri+1;let c='sq';if(s.t&&s.t[0]===fl&&s.t[1]===rk)c+=' to';else if(s.f&&s.f[0]===fl&&s.f[1]===rk)c+=' from';h+=`<div class="${c}">${p?`<div class="pc${p.g?' g':''}${p.t[0]==='+'?' pro':''}">${KJ[p.t]}</div>`:''}</div>`}));$('bd').innerHTML=h;$('hw').textContent=hand(s.h.w,'△後手');$('hb').textContent=hand(s.h.b,'▲先手');$('nw').textContent=idx?`${idx}手目 ${s.m}`:'開始局面';$('ms').textContent=idx===cur[5]?`この手で「${cur[1]}」と判定されます。`:(idx<cur[5]?`判定まであと${cur[5]-idx}手`:'判定後の進行です。')}
+function save(){try{localStorage.setItem('effGot',JSON.stringify([...got]))}catch(e){}if(db&&uid){db.collection('data/users/'+uid).doc('got').set({names:[...got]}).catch(()=>{})}}
+function toggle(k){got.has(k)?got.delete(k):got.add(k);save();prog();list();if(cur&&cur[0]+'/'+cur[1]===k)side()}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.v;rowBtns('cats',['全部','戦法','囲い','手筋'],cat);grpSel();list()});
+$('styles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;style=b.dataset.v;rowBtns('styles',['すべて','王道','準王道','準変態','変態'],style);list()});
+$('q').addEventListener('input',e=>{q=e.target.value;list()});
+$('grp').addEventListener('change',e=>{grp=e.target.value;list()});
+$('todo').onclick=()=>{todo=!todo;$('todo').setAttribute('aria-pressed',todo);list()};
+$('plates').addEventListener('click',e=>{const c=e.target.closest('.ck');if(c){toggle(c.dataset.c);return}const n=e.target.closest('.nm');if(n){cur=ITEMS.find(i=>i[0]+'/'+i[1]===n.dataset.k);list();side();if(innerWidth<=860)$('side').scrollIntoView({behavior:'smooth'})}});
+rowBtns('cats',['全部','戦法','囲い','手筋'],cat);rowBtns('styles',['すべて','王道','準王道','準変態','変態'],style);
+$('plates').innerHTML='<div class="empty">読み込み中…</div>';side();
+fetch('effects.json').then(r=>r.json()).then(d=>{ITEMS=d;cur=ITEMS.find(i=>i[1]==='高美濃囲い')||ITEMS.find(i=>i[4]);grpSel();prog();list();side()}).catch(()=>{$('plates').innerHTML='<div class="empty">データを読み込めませんでした。再読み込みしてください。</div>'});
+(async()=>{try{if(!window.claude?.use)return;const d=await window.claude.use('db'),u=await window.claude.use('user');if(!d||!u)return;uid=await u.id();if(!uid)return;db=d;const snap=await db.collection('data/users/'+uid).doc('got').get();if(snap.exists){const n=snap.data().names||[];n.forEach(x=>got.add(x));if(n.length<got.size)save();try{localStorage.setItem('effGot',JSON.stringify([...got]))}catch(e){}prog();list();side()}else if(got.size)save()}catch(e){}})();
+}
+</script>
+</body></html>
